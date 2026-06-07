@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eFootball™ Squad Builder & Tactics Board</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">eF</div>
+      <h1>eFootball™ <span>Squad Builder</span></h1>
+    </div>
+    
+    <div class="team-summary">
+      <div class="stat-group">
+        <span class="stat-label">Team OVR</span>
+        <span id="team-ovr" class="stat-value">60</span>
+      </div>
+      <div class="stat-group">
+        <span class="stat-label">Chemistry</span>
+        <span id="team-chem" class="stat-value">30</span>
+      </div>
+      <div class="stat-group">
+        <span class="stat-label">Tactics</span>
+        <select id="playstyle-select">
+          <option value="possession">Possession Game</option>
+          <option value="quick-counter">Quick Counter</option>
+          <option value="long-ball">Long Ball Counter</option>
+          <option value="out-wide">Out Wide</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Grid -->
+  <main class="dashboard-container">
+    
+    <!-- Left Section: Football Pitch (Squad Builder) -->
+    <section class="pitch-container glass-panel">
+      <div class="pitch-header">
+        <h2 class="pitch-title">Tactical Pitch</h2>
+        <div class="pitch-controls">
+          <select id="formation-select">
+            <option value="4-3-3">4-3-3 (Default)</option>
+            <option value="4-4-2">4-4-2</option>
+            <option value="3-5-2">3-5-2</option>
+            <option value="4-2-3-1">4-2-3-1</option>
+          </select>
+          <button id="clear-squad-btn" class="btn btn-secondary btn-danger">Clear Pitch</button>
+        </div>
+      </div>
+      
+      <!-- The Stadium Pitch Structure -->
+      <div class="pitch" id="football-pitch">
+        <!-- Pitch lines -->
+        <div class="pitch-line halfway"></div>
+        <div class="pitch-line center-circle"></div>
+        <div class="pitch-line center-spot"></div>
+        <div class="pitch-line penalty-area-top"></div>
+        <div class="pitch-line penalty-area-bottom"></div>
+        <div class="pitch-line goal-area-top"></div>
+        <div class="pitch-line goal-area-bottom"></div>
+        
+        <!-- Player Nodes (Will be inserted dynamically by JS) -->
+        <div class="pitch-positions" id="pitch-positions"></div>
+      </div>
+    </section>
+    
+    <!-- Right Section: Player DB & Stats -->
+    <section class="db-panel">
+      
+      <!-- Squad Stats Panel -->
+      <div class="glass-panel stats-panel">
+        <div class="stats-circle-container">
+          <svg class="circle-svg">
+            <defs>
+              <linearGradient id="cyan-green-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00f0ff" />
+                <stop offset="100%" stop-color="#39ff14" />
+              </linearGradient>
+            </defs>
+            <circle class="circle-bg" cx="60" cy="60" r="50"></circle>
+            <circle id="team-strength-ring" class="circle-progress" cx="60" cy="60" r="50"></circle>
+          </svg>
+          <div class="circle-text">
+            <span id="strength-rating" class="circle-rating">0</span>
+            <span class="circle-label">Strength</span>
+          </div>
+        </div>
+        
+        <div class="sub-ratings">
+          <div class="rating-bar-group">
+            <div class="bar-label-row">
+              <span class="bar-label">Attack</span>
+              <span id="attack-val" class="bar-val">0</span>
+            </div>
+            <div class="bar-track">
+              <div id="attack-bar" class="bar-fill"></div>
+            </div>
+          </div>
+          
+          <div class="rating-bar-group">
+            <div class="bar-label-row">
+              <span class="bar-label">Midfield</span>
+              <span id="midfield-val" class="bar-val">0</span>
+            </div>
+            <div class="bar-track">
+              <div id="midfield-bar" class="bar-fill"></div>
+            </div>
+          </div>
+          
+          <div class="rating-bar-group">
+            <div class="bar-label-row">
+              <span class="bar-label">Defense</span>
+              <span id="defense-val" class="bar-val">0</span>
+            </div>
+            <div class="bar-track">
+              <div id="defense-bar" class="bar-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Player Database Panel -->
+      <div class="glass-panel">
+        <h2 class="pitch-title">Player Database</h2>
+        <div class="search-filter-bar">
+          <div class="search-input-wrapper">
+            <input type="text" id="player-search" placeholder="Search by name, rating, position...">
+          </div>
+          <div class="filters-row">
+            <select id="filter-position">
+              <option value="all">All Positions</option>
+              <option value="forward">Forwards (CF, LWF, RWF)</option>
+              <option value="midfielder">Midfielders (AMF, CMF, DMF)</option>
+              <option value="defender">Defenders (CB, LB, RB)</option>
+              <option value="goalkeeper">Goalkeepers (GK)</option>
+            </select>
+            <select id="filter-tier">
+              <option value="all">All Tiers</option>
+              <option value="epic">Epic Tier</option>
+              <option value="highlight">Highlight Tier</option>
+              <option value="standard">Standard Tier</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Player card grids -->
+        <div class="player-list" id="player-db-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+    
+    <!-- Bottom Section: Match Simulator -->
+    <section class="glass-panel simulator-panel">
+      <div class="simulator-header">
+        <div>
+          <h2 class="pitch-title">Match Simulator</h2>
+          <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 4px;">Assemble a complete squad of 11 players to start the simulation</p>
+        </div>
+        <button id="simulate-match-btn" class="btn" disabled>Play Match</button>
+      </div>
+      
+      <!-- Console Log Output -->
+      <div class="console-box" id="simulator-console">
+        <div class="console-line info">Waiting for squad assembly to challenge a rival team...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Player Select Popup Modal (Node Click) -->
+  <div class="modal-overlay" id="node-modal">
+    <div class="modal-content node-modal-content">
+      <div class="node-modal-header">
+        <h3 class="modal-title" style="margin: 0;" id="node-modal-title">Select Player for GK</h3>
+        <button id="node-modal-close" class="btn btn-secondary" style="padding: 4px 10px;">✕</button>
+      </div>
+      <div class="node-modal-list" id="node-modal-list">
+        <!-- List of players matching or applicable to that slot -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Match Summary Dialog -->
+  <div class="modal-overlay" id="match-summary-modal">
+    <div class="modal-content">
+      <h3 class="modal-title" id="summary-title">Match Finished!</h3>
+      <div class="modal-body" id="summary-body">
+        <!-- Results stats like Possession, Goals, MVP -->
+      </div>
+      <div class="modal-actions">
+        <button id="summary-close-btn" class="btn">Return to Pitch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
